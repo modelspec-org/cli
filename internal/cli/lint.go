@@ -1,7 +1,9 @@
 package cli
 
 import (
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"strings"
 
@@ -181,9 +183,11 @@ func writeReport(env *Env, format string, rep lintReport) error {
 		if rep.Notes == nil {
 			rep.Notes = []string{}
 		}
-		enc := json.NewEncoder(env.Stdout)
-		enc.SetIndent("", "  ")
-		return enc.Encode(rep)
+		// Reports contain only strings, integers and slices of those values.
+		// Preserve the legacy encoder's single write and writer error identity.
+		data, _ := json.Marshal(rep, jsonv1.DefaultOptionsV1(), jsontext.WithIndent("  "))
+		_, err := env.Stdout.Write(append(data, '\n'))
+		return err
 	}
 	for _, n := range rep.Notes {
 		if _, err := fmt.Fprintf(env.Stdout, "note: %s\n", n); err != nil {
