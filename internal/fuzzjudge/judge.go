@@ -164,18 +164,18 @@ func Judge(samples []Sample) Verdict {
 // log that cannot be read.
 func Run(args []string, in io.Reader, out, errOut io.Writer) int {
 	if len(args) != 1 {
-		fmt.Fprintln(errOut, "usage: fuzzjudge <target> < fuzz.log")
+		_, _ = fmt.Fprintln(errOut, "usage: fuzzjudge <target> < fuzz.log")
 		return 2
 	}
 	samples, err := Parse(in)
 	if err != nil {
-		fmt.Fprintf(errOut, "%s: %v\n", args[0], err)
+		_, _ = fmt.Fprintf(errOut, "%s: %v\n", args[0], err)
 		return 2
 	}
 	v := Judge(samples)
-	fmt.Fprintf(out, "%s: %d executions in %v; %.0f/sec in the first half, %.0f/sec in the second; idle %.0f%% of the first half, %.0f%% of the second\n", args[0], v.Execs, v.Elapsed.Round(time.Second), v.FirstRate, v.LastRate, v.FirstIdle*100, v.LastIdle*100)
+	_, _ = fmt.Fprintf(out, "%s: %d executions in %v; %.0f/sec in the first half, %.0f/sec in the second; idle %.0f%% of the first half, %.0f%% of the second\n", args[0], v.Execs, v.Elapsed.Round(time.Second), v.FirstRate, v.LastRate, v.FirstIdle*100, v.LastIdle*100)
 	if v.Problem != "" {
-		fmt.Fprintf(out, "%s: STALLED: %s\n", args[0], v.Problem)
+		_, _ = fmt.Fprintf(out, "%s: STALLED: %s\n", args[0], v.Problem)
 		return 1
 	}
 	return 0

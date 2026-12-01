@@ -24,10 +24,6 @@ func parseHCL(src string) (*modelspec.Model, []modelspec.Finding) {
 	return modelspec.ParseHCL("a.modelspec.hcl", []byte(src))
 }
 
-func parseJSON(src string) (*modelspec.Model, []modelspec.Finding) {
-	return modelspec.ParseJSON("a.modelspec.json", []byte(src))
-}
-
 // patternModel is a model whose one field has the given text as its pattern.
 func patternModel(value string) string {
 	return "record \"E\" {\n  key = [\"id\"]\n  field \"id\" {\n    type = \"string\"\n    pattern = " + value + "\n  }\n}\n"
@@ -133,7 +129,8 @@ func TestManyPieceStringsAreLinear(t *testing.T) {
 	// rewrite exists, grows with the square.
 	small, large := patternModel("\""+rep("$a", 1000)+"\""), patternModel("\""+rep("$a", 8000)+"\"")
 	parse := func(src string) func() {
-		return func() { hclsyntax.ParseConfig([]byte(src), "f", hcl.Pos{Line: 1, Column: 1}) }
+		// This control measures allocation, not whether the input is valid HCL.
+		return func() { _, _ = hclsyntax.ParseConfig([]byte(src), "f", hcl.Pos{Line: 1, Column: 1}) }
 	}
 	if ratio := float64(allocated(parse(large))) / float64(allocated(parse(small))); ratio < 20 {
 		t.Errorf("the control no longer grows with the square (ratio %.1f): the rewrite may not be needed", ratio)

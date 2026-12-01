@@ -187,10 +187,10 @@ func (l *findingList) put(f Finding) {
 		l.list = append(l.list, f)
 		return
 	}
-	switch r := rank(f); {
-	case r == 1:
+	switch r := rank(f); r {
+	case 1:
 		f, _ = l.replace(f, 1, &l.evictWarn)
-	case r == 2:
+	case 2:
 		var ok bool
 		if f, ok = l.replace(f, 1, &l.evictWarn); !ok {
 			f, _ = l.replace(f, 2, &l.evictError)

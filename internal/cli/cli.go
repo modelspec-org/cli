@@ -5,7 +5,8 @@
 package cli
 
 import (
-	"encoding/json"
+	jsonv1 "encoding/json"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -96,16 +97,18 @@ func Run(args []string, env *Env) int {
 		ee = &exitError{code: ExitUsage, err: err}
 	}
 	if ee.err != nil {
-		fmt.Fprintf(env.Stderr, "modelspec: %v\n", ee.err)
+		_, _ = fmt.Fprintf(env.Stderr, "modelspec: %v\n", ee.err)
 	}
 	// A script that asked for JSON gets JSON on every exit-2 path, never an
 	// empty or a success-looking standard output.
 	if ee.code == ExitUsage && wantsJSON(args) {
-		enc := json.NewEncoder(env.Stdout)
-		_ = enc.Encode(struct {
+		// This string/integer envelope cannot fail to marshal. Keep the legacy
+		// encoder's single newline-terminated write and ignored writer error.
+		data, _ := json.Marshal(struct {
 			Error string `json:"error"`
 			Exit  int    `json:"exit"`
-		}{ee.Error(), ExitUsage})
+		}{ee.Error(), ExitUsage}, jsonv1.DefaultOptionsV1())
+		_, _ = env.Stdout.Write(append(data, '\n'))
 	}
 	return ee.code
 }

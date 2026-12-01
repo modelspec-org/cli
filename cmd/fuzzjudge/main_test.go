@@ -35,7 +35,11 @@ func TestMainExitCodes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		defer in.Close()
+		defer func() {
+			if err := in.Close(); err != nil {
+				t.Error(err)
+			}
+		}()
 		got := -1
 		exit = func(code int) { got = code }
 		os.Args, os.Stdin = []string{"fuzzjudge", "FuzzHCL"}, in

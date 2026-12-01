@@ -103,7 +103,7 @@ func runRewrite(env *Env, paths []string, assign []modelspec.Assignment, write, 
 	// and neither is one it could not look at.
 	refused := len(found)
 	for _, f := range found {
-		fmt.Fprintf(env.Stderr, "%s: not rewritten: %s\n", f.File, f.Message)
+		_, _ = fmt.Fprintf(env.Stderr, "%s: not rewritten: %s\n", f.File, f.Message)
 	}
 	var changed, unchanged, replacements int
 	for _, f := range files {
@@ -111,7 +111,7 @@ func runRewrite(env *Env, paths []string, assign []modelspec.Assignment, write, 
 		var tooLarge *modelspec.TooLargeError
 		if errors.As(err, &tooLarge) {
 			refused++
-			fmt.Fprintf(env.Stderr, "%s: not rewritten: %v\n", f.Path, err)
+			_, _ = fmt.Fprintf(env.Stderr, "%s: not rewritten: %v\n", f.Path, err)
 			continue
 		}
 		if err != nil {
@@ -120,7 +120,7 @@ func runRewrite(env *Env, paths []string, assign []modelspec.Assignment, write, 
 		out, n, err := modelspec.Rewrite(f.Path, src)
 		if err != nil {
 			refused++
-			fmt.Fprintf(env.Stderr, "%s: not rewritten: %v\n", f.Path, err)
+			_, _ = fmt.Fprintf(env.Stderr, "%s: not rewritten: %v\n", f.Path, err)
 			continue
 		}
 		if n == 0 {

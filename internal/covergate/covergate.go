@@ -109,37 +109,38 @@ func OSOpen(name string) (io.ReadCloser, error) {
 // including a flag, is a usage error: the gate takes no options.
 func Run(args []string, stdout, stderr io.Writer, open Open, packages Packages) int {
 	if len(args) != 1 || strings.HasPrefix(args[0], "-") {
-		fmt.Fprintln(stderr, "usage: covergate <cover profile>  (the gate takes no options: every statement must be covered)")
+		_, _ = fmt.Fprintln(stderr, "usage: covergate <cover profile>  (the gate takes no options: every statement must be covered)")
 		return 2
 	}
 	f, err := open(args[0])
 	if err != nil {
-		fmt.Fprintf(stderr, "covergate: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "covergate: %v\n", err)
 		return 2
 	}
-	defer f.Close()
+	// The profile is read-only; parsing errors determine the exit status.
+	defer func() { _ = f.Close() }()
 	res, perPackage, err := ParseByPackage(f)
 	if err != nil {
-		fmt.Fprintf(stderr, "covergate: %s: %v\n", args[0], err)
+		_, _ = fmt.Fprintf(stderr, "covergate: %s: %v\n", args[0], err)
 		return 2
 	}
 	pkgs, err := packages()
 	if err != nil {
-		fmt.Fprintf(stderr, "covergate: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "covergate: %v\n", err)
 		return 2
 	}
 	failed := false
 	for _, m := range Missing(pkgs, perPackage) {
-		fmt.Fprintf(stdout, "coverage gate FAILED: %s\n", m)
+		_, _ = fmt.Fprintf(stdout, "coverage gate FAILED: %s\n", m)
 		failed = true
 	}
 	if !res.Complete() {
-		fmt.Fprintf(stdout, "coverage gate FAILED: %d of %d statements covered (%d uncovered)\n", res.Covered, res.Total, res.Total-res.Covered)
+		_, _ = fmt.Fprintf(stdout, "coverage gate FAILED: %d of %d statements covered (%d uncovered)\n", res.Covered, res.Total, res.Total-res.Covered)
 		failed = true
 	}
 	if failed {
 		return 1
 	}
-	fmt.Fprintf(stdout, "coverage gate passed: %d of %d statements covered\n", res.Covered, res.Total)
+	_, _ = fmt.Fprintf(stdout, "coverage gate passed: %d of %d statements covered\n", res.Covered, res.Total)
 	return 0
 }

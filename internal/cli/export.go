@@ -215,7 +215,7 @@ func lintForExport(env *Env, file string, assign []modelspec.Assignment) (*model
 		for _, s := range res.Skipped {
 			for _, affected := range s.Affected {
 				if affected == model {
-					fmt.Fprintln(env.Stderr, s.Finding)
+					_, _ = fmt.Fprintln(env.Stderr, s.Finding)
 					name := s.Finding.File
 					if s.Module != "" {
 						name += fmt.Sprintf(" (assigned to module %q with --module)", s.Module)
@@ -240,7 +240,7 @@ func lintForExport(env *Env, file string, assign []modelspec.Assignment) (*model
 	for _, f := range res.Findings {
 		if f.File == model.File {
 			mine = append(mine, f)
-			fmt.Fprintln(env.Stderr, f)
+			_, _ = fmt.Fprintln(env.Stderr, f)
 		}
 	}
 	// The old spelling is decided from the loaded model, as Incomplete is, and not from the
@@ -259,7 +259,7 @@ func lintForExport(env *Env, file string, assign []modelspec.Assignment) (*model
 			if !listed {
 				for _, f := range modelspec.Check([]*modelspec.Model{model}, modelspec.Options{}) {
 					if f.Rule == modelspec.RuleDeprecated {
-						fmt.Fprintln(env.Stderr, f)
+						_, _ = fmt.Fprintln(env.Stderr, f)
 					}
 				}
 			}
@@ -271,10 +271,10 @@ func lintForExport(env *Env, file string, assign []modelspec.Assignment) (*model
 	// export is whole and stays as it is, but a reference into them was not checked.
 	noted := map[string]bool{}
 	for _, s := range res.Skipped {
-		fmt.Fprintln(env.Stderr, s.Finding)
+		_, _ = fmt.Fprintln(env.Stderr, s.Finding)
 		if !noted[s.Module] {
 			noted[s.Module] = true
-			fmt.Fprintf(env.Stderr, "note: module %s was not read whole (see the skipped-file error above), so references into it were not checked\n", s.Module)
+			_, _ = fmt.Fprintf(env.Stderr, "note: module %s was not read whole (see the skipped-file error above), so references into it were not checked\n", s.Module)
 		}
 	}
 	return model, res.Models, nil
