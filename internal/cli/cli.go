@@ -97,7 +97,7 @@ func Run(args []string, env *Env) int {
 		ee = &exitError{code: ExitUsage, err: err}
 	}
 	if ee.err != nil {
-		fmt.Fprintf(env.Stderr, "modelspec: %v\n", ee.err)
+		_, _ = fmt.Fprintf(env.Stderr, "modelspec: %v\n", ee.err)
 	}
 	// A script that asked for JSON gets JSON on every exit-2 path, never an
 	// empty or a success-looking standard output.

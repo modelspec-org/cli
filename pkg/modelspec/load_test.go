@@ -733,7 +733,7 @@ func TestReadSource(t *testing.T) {
 type failRead struct{ *memFS }
 
 func (f failRead) Open(name string) (fs.File, error) {
-	info, err := f.memFS.Stat(name)
+	info, err := f.Stat(name)
 	return specialFile{Reader: errReader{}, info: info}, err
 }
 

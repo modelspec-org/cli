@@ -473,11 +473,9 @@ func TestHasErrorsAndOrder(t *testing.T) {
 		if f.Line > 0 {
 			got += ":" + string(rune('0'+f.Line))
 		} else {
-			got += ":" + f.Message
 			if f.String() != "a: warning: unlocated [x]" {
 				t.Errorf("String() = %q", f.String())
 			}
-			continue
 		}
 		got += ":" + f.Message
 		if got != want[i] {

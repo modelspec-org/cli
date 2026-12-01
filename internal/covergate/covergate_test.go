@@ -172,7 +172,11 @@ func TestOSOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() {
+		if err := f.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
 	res, err := Parse(f)
 	if err != nil || res != (Result{2, 2}) {
 		t.Fatalf("Parse(OSOpen) = %+v, %v", res, err)

@@ -49,8 +49,7 @@ func linearShapes() map[string]func(n int) (string, func(src string) (*Model, []
 	}
 }
 
-func parseHCLString(src string) (*Model, []Finding)  { return ParseHCL("a"+hclExt, []byte(src)) }
-func parseJSONString(src string) (*Model, []Finding) { return ParseJSON("a"+jsonExt, []byte(src)) }
+func parseHCLString(src string) (*Model, []Finding) { return ParseHCL("a"+hclExt, []byte(src)) }
 
 // The index of a unit answers as the scan of every concept it replaced: the first
 // declaration of a name wins, for each kind and in the record/component/enum scope.
@@ -88,7 +87,8 @@ func TestUnitIndexAgreesWithAScan(t *testing.T) {
 			t.Errorf("trioKind(%s) = %s %v, the scan finds %q", name, got, ok, want)
 		}
 	}
-	if u.index() != u.index() {
+	firstIndex := u.index()
+	if u.index() != firstIndex {
 		t.Error("the index is built more than once")
 	}
 }

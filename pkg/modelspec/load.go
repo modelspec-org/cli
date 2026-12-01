@@ -124,7 +124,8 @@ func ReadSource(fsys FS, name string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	// Closing a read-only source must not replace a stat or read error.
+	defer func() { _ = f.Close() }()
 	opened, err := f.Stat()
 	if err != nil {
 		return nil, err
@@ -196,13 +197,15 @@ func (o OSFS) WriteFile(name string, data []byte, perm fs.FileMode) error {
 	if err == nil {
 		err = writeAndClose(f, data)
 	} else {
-		f.Close()
+		// Retain the chmod error; closing is cleanup on this path.
+		_ = f.Close()
 	}
 	if err == nil {
 		err = os.Rename(temp, name)
 	}
 	if err != nil {
-		os.Remove(temp)
+		// Cleanup is best-effort; retain the write or rename error above.
+		_ = os.Remove(temp)
 	}
 	return err
 }
