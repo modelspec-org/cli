@@ -211,7 +211,7 @@ func TestCheckedModuleIsDecidedPerModule(t *testing.T) {
 	// A copy beside a file that is itself only referred to stays referred to.
 	sameSeverities(t, "the copy of a file that is only referred to", spellingInEveryOrder(t, "copy referred", map[string]string{"main" + hclExt: okRecord, "p/x" + hclExt: oldRecord("P"), "p/x.modelspec.json": oldDoc(jEntities)}, []string{"main" + hclExt}, []Assignment{{"other", "p/x.modelspec.json"}}), map[string]Severity{"p/x" + hclExt: w, "p/x.modelspec.json": w})
 
-	// A pinned module that is itself laid out as a SpecScore module of the same id, supplied under
+	// A pinned module that is itself laid out as a SpecsCore module of the same id, supplied under
 	// another module name, is only referred to: the layout module counts for a name that --module
 	// did not assign to a module, and this file has one name, which it did.
 	pinnedLayout := map[string]string{

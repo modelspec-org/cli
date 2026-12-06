@@ -1,6 +1,6 @@
 modelspec (github.com/modelspec-org/cli)
 
-This product includes software derived from the SpecScore CLI
+This product includes software derived from the SpecsCore CLI
 (https://github.com/specscore/specscore-cli), licensed under the Apache
 License, Version 2.0: the reading of ModelSpec HCL sources into concepts,
 members and references (pkg/modelspec/hcl.go, model.go), and the rules for

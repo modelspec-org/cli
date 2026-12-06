@@ -283,12 +283,12 @@ enum "Role" {
 	}
 }
 
-// layout builds a path in the SpecScore layout.
+// layout builds a path in the SpecsCore layout.
 func layout(module, file string) string {
 	return "spec/graph/modules/" + module + "/models/" + file
 }
 
-func TestCheckSpecScoreLayout(t *testing.T) {
+func TestCheckSpecsCoreLayout(t *testing.T) {
 	t.Parallel()
 	sales := map[string]string{
 		layout("sales", "records.modelspec.hcl"): "record \"Order\" {\n  key = [\"id\"]\n  field \"id\" {\n    type = \"int\"\n  }\n  field \"status\" {\n    type = \"string\"\n    enum = \"OrderStatus\"\n  }\n  field \"customer\" {\n    record = \"core.Customer\"\n  }\n}\n",

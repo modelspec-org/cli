@@ -38,7 +38,7 @@ for lint; those files are used to resolve references and are not exported. If on
 of those modules has a file that was found and not read (a symbolic link, a pipe, a
 device), references into it were not checked: the export is written and the exit code
 is as before, and standard error has the skipped-file finding and a note.
-export reads HCL: any .hcl file of a SpecScore models directory is accepted, whatever
+export reads HCL: any .hcl file of a SpecsCore models directory is accepted, whatever
 it is called, and a JSON file is a usage error.
 
 --out writes a regular file, through a temporary file in the same directory and a
@@ -58,7 +58,7 @@ errors too, and cannot be combined with --out.
 
 The JSON form is one document per module, and the standard does not say how the
 files of a module are merged, so a file that is one of several .hcl files of a
-module (the SpecScore layout, or --module) is refused, with the other files named.
+module (the SpecsCore layout, or --module) is refused, with the other files named.
 A model that refers to its own module by name cannot be exported under another
 module.name (the JSON would not lint clean on its own) and is refused.
 

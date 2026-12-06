@@ -821,7 +821,7 @@ func TestExportModules(t *testing.T) {
 	if code := h.run(append([]string{"export", "booking.modelspec.hcl", "--module", "core=shared/core.hcl"}, exportID...)...); code != 0 || !strings.Contains(h.out.String(), `"record": "core.Space"`) || strings.Contains(h.out.String(), `"Space": {`) {
 		t.Fatalf("supplied: exit %d, stdout %s, stderr %s", code, h.out, h.errb)
 	}
-	// One file of several in a SpecScore layout module is not exported.
+	// One file of several in a SpecsCore layout module is not exported.
 	multi := map[string]string{
 		layoutPath("sales", "a.modelspec.hcl"):   goodHCL,
 		layoutPath("sales", "b.hcl"):             "enum \"E\" {\n  values = [\"x\"]\n}\n",

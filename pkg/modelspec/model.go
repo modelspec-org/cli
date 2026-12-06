@@ -104,7 +104,7 @@ type Model struct {
 	// Name is the module short name used to resolve module-qualified
 	// references. ParseHCL sets the file name without .modelspec.hcl; ParseJSON
 	// sets module.name, or that same file-name stem when the JSON has none; Load
-	// then applies the module rules (SpecScore layout, --module).
+	// then applies the module rules (SpecsCore layout, --module).
 	Name string
 	// Group identifies the module the file belongs to: files with the same Group
 	// are one module. ParseHCL and ParseJSON set it to File (one file, one

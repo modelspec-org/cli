@@ -7,11 +7,11 @@
 //
 //   node scripts/regen-golden.mjs specscore
 //       Runs `specscore graph lint` on
-//         - every corpus/hcl/*.modelspec.hcl, one throwaway SpecScore project per
+//         - every corpus/hcl/*.modelspec.hcl, one throwaway SpecsCore project per
 //           file, built the way datatug/chinookdb's scripts/lint-modelspec.sh
 //           builds it (module id = the file name without .modelspec.hcl), and
-//         - every corpus/modules/<case>/, a complete SpecScore project in the
-//           SpecScore layout (spec/graph/modules/<id>/models/*.hcl), copied to a
+//         - every corpus/modules/<case>/, a complete SpecsCore project in the
+//           SpecsCore layout (spec/graph/modules/<id>/models/*.hcl), copied to a
 //           throwaway directory unchanged.
 //       Needs `specscore` and `git` on PATH, or SPECSCORE=/path/to/specscore.
 //       Writes testdata/golden/specscore.json with the specscore version in it.
@@ -62,7 +62,7 @@ function specscore() {
       rmSync(work, { recursive: true, force: true });
     }
   }
-  // A module case is a whole SpecScore project: copied, not generated.
+  // A module case is a whole SpecsCore project: copied, not generated.
   for (const name of readdirSync(join(corpus, 'modules')).sort()) {
     const work = mkdtempSync(join(tmpdir(), 'modelspec-golden-'));
     try {
@@ -78,7 +78,7 @@ function specscore() {
   write('specscore.json', {
     tool: 'specscore graph lint --severity info',
     specscore_version: version,
-    wrapper: 'hcl/: one throwaway project per file (specscore init, specscore graph new module --id <file stem> --bare, file copied to models/, as datatug/chinookdb scripts/lint-modelspec.sh does); modules/: the case directory is a complete SpecScore project, copied unchanged',
+    wrapper: 'hcl/: one throwaway project per file (specscore init, specscore graph new module --id <file stem> --bare, file copied to models/, as datatug/chinookdb scripts/lint-modelspec.sh does); modules/: the case directory is a complete SpecsCore project, copied unchanged',
     verdicts,
   });
 }

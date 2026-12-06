@@ -208,7 +208,7 @@ func TestDiscoverSymlinks(t *testing.T) {
 	}
 }
 
-// The SpecScore layout is read from the path as given or found, not from the
+// The SpecsCore layout is read from the path as given or found, not from the
 // path a symbolic link resolves to.
 func TestLayoutIsReadFromTheGivenPath(t *testing.T) {
 	t.Parallel()

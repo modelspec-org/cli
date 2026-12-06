@@ -44,7 +44,7 @@ func lintCommand(env *Env) *cobra.Command {
 
 Each path is a file or a directory; a directory is searched recursively
 (hidden directories and node_modules are skipped; a search follows no symbolic
-link, and a model file or a SpecScore models directory that is one is a skipped-file
+link, and a model file or a SpecsCore models directory that is one is a skipped-file
 error: name it on the command line to read it). With no path, lint checks the current
 directory, unless --module is given: then it checks what --module supplies and
 nothing else. A file reached by two names is read once.
@@ -54,7 +54,7 @@ a file you give belongs to a module with more files on disk, the whole module is
 loaded and checked, findings in the other files are reported with their paths,
 and a note says so. Concept names are unique per module and references resolve
 across all its files:
-  - in the SpecScore layout, every .hcl file directly inside
+  - in the SpecsCore layout, every .hcl file directly inside
     .../modules/<id>/models/ belongs to module <id>, whatever it is called;
   - otherwise <name>.modelspec.hcl is module <name>, and a JSON file is
     module.name (or its file name without .modelspec.json when it has none);
@@ -129,7 +129,7 @@ Output is text by default, or one JSON object with --format json; with
 {"error": "...", "exit": 2}. Findings are sorted by file, line and rule.`,
 		Example: `  modelspec lint
   modelspec lint model/chinook.modelspec.hcl model/chinook.modelspec.json
-  modelspec lint spec/                                  # a SpecScore tree
+  modelspec lint spec/                                  # a SpecsCore tree
   modelspec lint sales.modelspec.hcl --module core=shared/core/
   modelspec lint parts --module shop=parts --module core=pinned/core.modelspec.hcl
   modelspec lint --profile publish --format json models/`,

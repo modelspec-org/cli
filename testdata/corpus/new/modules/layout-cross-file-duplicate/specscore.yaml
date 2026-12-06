@@ -1,4 +1,4 @@
-# SpecScore project of one corpus item: only what `specscore graph lint` needs.
+# SpecsCore project of one corpus item: only what `specscore graph lint` needs.
 
 project:
     title: corpus
