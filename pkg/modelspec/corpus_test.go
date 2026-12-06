@@ -14,7 +14,7 @@ import (
 )
 
 // The corpus under testdata/corpus holds accepting and refusing models in both
-// forms, multi-file modules in the SpecScore layout, and standalone module sets,
+// forms, multi-file modules in the SpecsCore layout, and standalone module sets,
 // in the old spelling (entity, property) and, under new/, the same items in the
 // new one (record, field). testdata/golden holds what `specscore graph lint` and
 // the Directory's JSON reader said about the old ones (scripts/regen-golden.mjs

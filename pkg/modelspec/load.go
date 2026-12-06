@@ -28,7 +28,7 @@ type FS interface {
 	// at name is replaced and never followed, and a reader never sees half a file.
 	WriteFile(name string, data []byte, perm fs.FileMode) error
 	// Abs returns the absolute form of a path, cleaned, with symbolic links left
-	// as they are: the path as the file was given or found. The SpecScore layout
+	// as they are: the path as the file was given or found. The SpecsCore layout
 	// is read from it.
 	Abs(name string) (string, error)
 	// SameFile reports whether two FileInfos from Stat describe one file, however
@@ -244,7 +244,7 @@ func IsModelFile(name string) bool {
 	return strings.HasSuffix(name, HCLSuffix) || strings.HasSuffix(name, JSONSuffix)
 }
 
-// layoutDir recognises the SpecScore layout from a file's absolute path as it was
+// layoutDir recognises the SpecsCore layout from a file's absolute path as it was
 // given or found, symbolic links not resolved: a file directly inside a directory
 // …/modules/<id>/models/ belongs to module <id> (spec/hcl-authoring.md, "Open
 // Questions"). dir is that models directory.
@@ -365,7 +365,7 @@ func (d *discovery) sorted() []Source {
 }
 
 // isModel reports whether a file is a model file: a standalone model file by
-// name, or any .hcl file in a SpecScore layout models directory; with anyHCL (a
+// name, or any .hcl file in a SpecsCore layout models directory; with anyHCL (a
 // --module assignment) any .hcl file.
 func isModel(name, abs string, anyHCL bool) bool {
 	if IsModelFile(name) || (anyHCL && strings.HasSuffix(name, ".hcl")) {
@@ -392,7 +392,7 @@ func (d *discovery) addPath(p string, anyHCL bool) error {
 		return d.walk(p, anyHCL)
 	}
 	if !isModel(p, abs, anyHCL) {
-		return fmt.Errorf("%s: not a ModelSpec file (expected a name ending in %s or %s, or a .hcl file in a SpecScore models directory)", p, HCLSuffix, JSONSuffix)
+		return fmt.Errorf("%s: not a ModelSpec file (expected a name ending in %s or %s, or a .hcl file in a SpecsCore models directory)", p, HCLSuffix, JSONSuffix)
 	}
 	// A file named on the command line may be a link to a regular file.
 	if err := notRegular(d.fsys, p, info); err != nil {
@@ -517,7 +517,7 @@ func (d *discovery) found(full, name string, anyHCL bool) bool {
 
 // Discover expands paths into model files. A file is taken as given (it must be
 // a model file); a directory is searched recursively for *.modelspec.hcl and
-// *.modelspec.json, and in a SpecScore layout models directory for any *.hcl.
+// *.modelspec.json, and in a SpecsCore layout models directory for any *.hcl.
 // Hidden directories and node_modules are skipped. A search follows no symbolic
 // link, to a directory or to a file: a link that would have been a model file is
 // an error finding (skipped-file) that names it. A file named on the command line may be a link to a
@@ -543,7 +543,7 @@ func discover(fsys FS, paths []string, anyHCL bool) ([]Source, []Finding, error)
 }
 
 // expand adds the files that a module's files imply, so that a module is always
-// checked whole: for a file in a SpecScore layout models directory, the other .hcl
+// checked whole: for a file in a SpecsCore layout models directory, the other .hcl
 // files of that directory; for X.modelspec.hcl or X.modelspec.json, its partner of
 // the same name beside it. It returns a note for each module it completed. A
 // module directory that cannot be listed is an error: the module cannot be checked
@@ -953,7 +953,7 @@ func explicitModules(fsys FS, assign []Assignment) (map[string]string, error) {
 		}
 		for _, e := range entries {
 			if !e.IsDir() && strings.HasSuffix(e.Name(), ".hcl") && out[filepath.ToSlash(filepath.Join(filepath.FromSlash(dir), e.Name()))] != name {
-				return nil, fmt.Errorf("%s is in the models directory of a SpecScore layout module, whose files are one module; assigning part of it to %q would split it, so assign the whole directory: --module %s=%s", paths[abs], name, name, filepath.Dir(paths[abs]))
+				return nil, fmt.Errorf("%s is in the models directory of a SpecsCore layout module, whose files are one module; assigning part of it to %q would split it, so assign the whole directory: --module %s=%s", paths[abs], name, name, filepath.Dir(paths[abs]))
 			}
 		}
 	}
@@ -976,7 +976,7 @@ type Result struct {
 // Lint discovers, loads and checks the paths together with the files assigned by
 // opts.Modules: the parse findings and the semantic findings, sorted. A module is
 // always checked whole: when a file given belongs to a module with more files on
-// disk (a SpecScore layout models directory, or the HCL and JSON of one module),
+// disk (a SpecsCore layout models directory, or the HCL and JSON of one module),
 // the others are loaded too, and their findings are reported with their paths.
 // With no paths and no assignments it is an error, as is finding no model file.
 func Lint(fsys FS, paths []string, opts LintOptions) (Result, error) {

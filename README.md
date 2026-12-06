@@ -51,18 +51,18 @@ A binary installed from a release archive updates itself with `modelspec self-up
 modelspec lint                                   # the current directory, recursively
 modelspec lint model/                            # a directory
 modelspec lint model/chinook.modelspec.hcl model/chinook.modelspec.json
-modelspec lint spec/                             # a SpecScore tree
+modelspec lint spec/                             # a SpecsCore tree
 modelspec lint sales.modelspec.hcl --module core=shared/core/
 modelspec lint --profile publish --format json models/ | jq .
 ```
 
 Each path is a file or a directory. A directory is searched recursively for
-`*.modelspec.hcl` and `*.modelspec.json` (and, inside a SpecScore `models/` directory,
+`*.modelspec.hcl` and `*.modelspec.json` (and, inside a SpecsCore `models/` directory,
 for any `*.hcl`). Hidden directories and `node_modules` are skipped. **A search follows no
 symbolic link**, to a directory or to a file (a repository can hold a link to `/dev/zero`, or to a
 file outside it, and `lint .` on someone else's branch must not read it): a link that would have
 been a model file is an **error** (rule `skipped-file`, exit 1, under both profiles) that names it,
-and so is a model file that is not a regular file (a named pipe, a device), and so is a SpecScore
+and so is a model file that is not a regular file (a named pipe, a device), and so is a SpecsCore
 models directory (`…/modules/<id>/models`) that is a link to a directory, which is named in the same
 way: the models in it were not searched, so the module `<id>` is not checked (a link to a directory
 anywhere else is passed over, as it has no model files that a search would have looked for). It is an error, not a
@@ -88,7 +88,7 @@ failed: 1 file checked, 1 error, 0 warnings
 finding with `file`, `line` (omitted when unknown), `rule`, `severity` and `message`.
 
 **A module is the unit of checking.** Given one file of a module that has more files on disk
-(a SpecScore models directory, or `X.modelspec.hcl` and its `X.modelspec.json`), `lint` loads
+(a SpecsCore models directory, or `X.modelspec.hcl` and its `X.modelspec.json`), `lint` loads
 and checks the whole module and reports the other files' findings with their paths; a `note:`
 line (the `notes` array in JSON) says so once per module. The same module reached through
 two files is checked once. `export` loads a module the same way. A module directory that
@@ -125,7 +125,7 @@ loaded, so the answer does not depend on the order of the file names or of the a
 
 - A module **is being checked** when one of its files is a file named on the command line or lies
   under a path named there, whether or not `--module` also supplies it. Every file of it is then
-  checked: the other `.hcl` files of its SpecScore layout directory, the JSON copy beside an HCL
+  checked: the other `.hcl` files of its SpecsCore layout directory, the JSON copy beside an HCL
   file, and any file `--module` supplies for the same module. An HCL file and the JSON copy beside it
   (`X.modelspec.hcl` and `X.modelspec.json`) are checked together, whatever module `--module` assigns
   either of them to: when the module of one is being checked, the module of the other is being checked
@@ -243,7 +243,7 @@ files, and a reference resolves against the whole module.
    none of whose files a path names or holds, is read so that references into it resolve, and
    keeps the old spelling as a warning (see "The new and the old spelling"); name its directory
    as a path too to have it checked.
-2. **SpecScore layout.** Every `*.hcl` file directly inside `…/modules/<id>/models/` belongs to
+2. **SpecsCore layout.** Every `*.hcl` file directly inside `…/modules/<id>/models/` belongs to
    module `<id>`, whatever the files are called. The layout is detected from the path of each
    file as given or found (symbolic links are not resolved first), with no need for the
    directory to be searched: a single file named on the command line is enough. A search does
@@ -291,7 +291,7 @@ Both forms, on the same typed model:
 | `name-form` | a concept name contains no dot (decision 0014), and no concept or field name is empty or blank (nothing could refer to it). Nothing else is required of a name: `Order-Item` is valid |
 | `name-case` | warning: two names of one scope that differ only by case (`User` and `user`; a collision on a case-insensitive store). Not an error, because the standard keeps names case-sensitive |
 | `stale-twin` | warning: a JSON twin is not what its HCL exports to |
-| `skipped-file` | error, both profiles: a search found a model-named file that is not a regular file (a symbolic link, a named pipe, a device), or a SpecScore `models` directory that is a symbolic link to a directory, and did not read it. The finding names the path and what it is, and the way out: replace the link with the file or the directory, or name it on the command line. The module the file belongs to is not checked at all in that run (no reference, twin or other finding is reported from a partial load, and none from another module into it, whether the module is a layout module, a `--module` assignment or a standalone file that is itself the link), and `export` and `export --check` refuse it; other modules in the run are checked as usual |
+| `skipped-file` | error, both profiles: a search found a model-named file that is not a regular file (a symbolic link, a named pipe, a device), or a SpecsCore `models` directory that is a symbolic link to a directory, and did not read it. The finding names the path and what it is, and the way out: replace the link with the file or the directory, or name it on the command line. The module the file belongs to is not checked at all in that run (no reference, twin or other finding is reported from a partial load, and none from another module into it, whether the module is a layout module, a `--module` assignment or a standalone file that is itself the link), and `export` and `export --check` refuse it; other modules in the run are checked as usual |
 | `enum-values` | an enum has at least one value and no repeats, also for an inline `enum = [...]`. Values are strings or integers (decision 0013: an enum constrains a string or an int field) |
 | `unknown-type` | `type` is one of the ModelSpec types |
 | `attribute` | only supported attributes, with values of the right type |
@@ -316,7 +316,7 @@ HCL corpus).
   an enum's values are not checked against the type of the field it constrains.
 - **Other repositories.** A module-qualified reference is resolved only against the files linted
   together.
-- **SpecScore's own rules**, such as a module's `dependsOn`, and any comparison with data.
+- **SpecsCore's own rules**, such as a module's `dependsOn`, and any comparison with data.
 
 ### Literal values only, and limits
 
@@ -644,7 +644,7 @@ The standard does not settle these, so `modelspec` does not invent an answer (ea
   (`spec/hcl-authoring.md`, "Open Questions"), so `export` takes `--module-id` and
   `--module-version` (the format requires those two) and `--module-name` if you want one (it is written without being given when the model refers to its own
   module by name, so the JSON lints clean whatever file it is saved as).
-- **The module short name outside a SpecScore layout.** `lint` takes it from the file name
+- **The module short name outside a SpecsCore layout.** `lint` takes it from the file name
   (`<name>.modelspec.hcl`), from `module.name` in JSON, or from `--module`.
 - **The reserved word `records`.** Decision 0015 reserves five kind names; decision 0018 leaves open
   whether `records` joins them (it calls that a named unknown). `modelspec` reserves it, as the
@@ -661,7 +661,7 @@ The standard does not settle these, so `modelspec` does not invent an answer (ea
 ## Parity with the other readers
 
 `go test` compares `modelspec lint` with committed verdicts of two other readers over the corpus
-in `testdata/corpus` (**251 manifest items**; each is a file, a SpecScore-layout tree or a set of standalone files, or an
+in `testdata/corpus` (**251 manifest items**; each is a file, a SpecsCore-layout tree or a set of standalone files, or an
 entry under `parts/` that is one file of another item given alone and must give the verdict of its whole module;
 `testdata/corpus/manifest.json` is the expected verdict of each, under both profiles; a test fails when this
 number is not the manifest's). 121 items are in the old spelling; under `new/` are their 121 copies in the new
@@ -680,7 +680,7 @@ the spelling alone:
 
 - `testdata/golden/specscore.json`: `specscore graph lint`, compared with the **default**
   profile, through the throwaway-project wrapper that datatug/chinookdb's `scripts/lint-modelspec.sh`
-  uses for single files and on whole SpecScore projects for the layout trees. The file records the
+  uses for single files and on whole SpecsCore projects for the layout trees. The file records the
   specscore version (0.54.2).
 - `testdata/golden/directory.json`: `parseModelSpec` of the Directory's reader, compared with the
   **publish** profile. The file records the commit on the reader's `main` branch.
@@ -791,4 +791,4 @@ release run; the rule needs the plain names, which pull requests report.)
 
 ## Licence
 
-Apache-2.0, see `LICENSE`. `NOTICE` records the code derived from the SpecScore CLI.
+Apache-2.0, see `LICENSE`. `NOTICE` records the code derived from the SpecsCore CLI.
